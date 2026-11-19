@@ -70,7 +70,7 @@ export function renderLMTD(root) {
       </button>
 
       <button type="submit" class="btn btn-primary">Рассчитать и сравнить</button>
-      <p class="hint">Заполняйте только те поля, которые знаете. Программа досчитает остальное.</p>
+      <p class="hint">Заполняйте только те поля, которые знаете. Программа досчитает остальное (если хватает данных).</p>
     </form>
     <div id="lmtd-result"></div>
   `;
@@ -81,7 +81,6 @@ export function renderLMTD(root) {
   
   let modeCount = 0;
 
-  // Функция создания HTML одного режима
   function createModeHTML(index) {
     return `
       <div class="mode-card" data-index="${index}">
@@ -162,7 +161,6 @@ export function renderLMTD(root) {
     container.insertAdjacentHTML('beforeend', createModeHTML(modeCount));
   }
 
-  // Добавляем два режима по умолчанию
   addMode();
   addMode();
 
@@ -178,7 +176,6 @@ export function renderLMTD(root) {
   });
 }
 
-// Вспомогательная функция для чтения значения из карточки
 function getVal(card, selector, isCp = false) {
   const val = parseNum(card.querySelector(selector).value);
   if (isCp && isFinite(val)) return val * 1000;
@@ -193,7 +190,6 @@ function calc(root) {
   const results = [];
 
   cards.forEach((card, idx) => {
-    // Собираем элементы
     const el = {
       th1: card.querySelector('.m-th1'),
       th2: card.querySelector('.m-th2'),
@@ -213,46 +209,55 @@ function calc(root) {
     let th2 = getVal(card, '.m-th2');
     let tc1 = getVal(card, '.m-tc1');
     let tc2 = getVal(card, '.m-tc2');
-    let Gh = getVal(card, '.m-Gh') / 3600; // переводим в кг/с
-    let Gc = getVal(card, '.m-Gc') / 3600; // переводим в кг/с
-    let Q = getVal(card, '.m-Q') * 1000;   // переводим в Вт
+    let Gh = getVal(card, '.m-Gh') / 3600; // кг/с
+    let Gc = getVal(card, '.m-Gc') / 3600; // кг/с
+    let Q = getVal(card, '.m-Q') * 1000;   // Вт
 
     const initial = {
       th1: isFinite(th1), th2: isFinite(th2), tc1: isFinite(tc1), tc2: isFinite(tc2),
       Gh: isFinite(Gh), Gc: isFinite(Gc), Q: isFinite(Q)
     };
 
-    // РЕШАТЕЛЬ
+    // --- РЕШАТЕЛЬ ТЕПЛОВОГО БАЛАНСА ---
     let changed = true;
     let iterations = 0;
     while (changed && iterations < 10) {
       changed = false;
       iterations++;
       if (isFinite(Q)) {
-        if (isFinite(th1) && isFinite(th2) && !isFinite(Gh)) { Gh = Q / (cph * (th1 - th2)); changed = true; }
-        if (isFinite(tc1) && isFinite(tc2) && !isFinite(Gc)) { Gc = Q / (cpc * (tc2 - tc1)); changed = true; }
+        if (isFinite(th1) && isFinite(th2) && !isFinite(Gh)) {
+          const dT = th1 - th2;
+          if (Math.abs(dT) > 1e-9) { Gh = Q / (cph * dT); changed = true; }
+        }
+        if (isFinite(tc1) && isFinite(tc2) && !isFinite(Gc)) {
+          const dT = tc2 - tc1;
+          if (Math.abs(dT) > 1e-9) { Gc = Q / (cpc * dT); changed = true; }
+        }
         if (isFinite(Gh) && isFinite(th1) && !isFinite(th2)) { th2 = th1 - Q / (Gh * cph); changed = true; }
         if (isFinite(Gh) && isFinite(th2) && !isFinite(th1)) { th1 = th2 + Q / (Gh * cph); changed = true; }
         if (isFinite(Gc) && isFinite(tc1) && !isFinite(tc2)) { tc2 = tc1 + Q / (Gc * cpc); changed = true; }
         if (isFinite(Gc) && isFinite(tc2) && !isFinite(tc1)) { tc1 = tc2 - Q / (Gc * cpc); changed = true; }
       }
+      
       if (!isFinite(Q)) {
-        if (isFinite(Gh) && isFinite(th1) && isFinite(th2)) { Q = Gh * cph * (th1 - th2); changed = true; }
-        else if (isFinite(Gc) && isFinite(tc1) && isFinite(tc2)) { Q = Gc * cpc * (tc2 - tc1); changed = true; }
+        if (isFinite(Gh) && isFinite(th1) && isFinite(th2)) {
+          const dT = th1 - th2;
+          if (Math.abs(dT) > 1e-9) { Q = Gh * cph * dT; changed = true; }
+        } else if (isFinite(Gc) && isFinite(tc1) && isFinite(tc2)) {
+          const dT = tc2 - tc1;
+          if (Math.abs(dT) > 1e-9) { Q = Gc * cpc * dT; changed = true; }
+        }
       }
     }
 
-    // Если данных не хватает — кидаем ошибку с указанием режима
-    if (![th1, th2, tc1, tc2, Gh, Gc, Q].every(isFinite)) {
+    // ПРОВЕРКА: Для LMTD и графиков нужны ТОЛЬКО 4 температуры.
+    if (![th1, th2, tc1, tc2].every(isFinite)) {
       let missing = [];
       if (!isFinite(th1)) missing.push('T1');
       if (!isFinite(th2)) missing.push('T2');
       if (!isFinite(tc1)) missing.push('t1');
       if (!isFinite(tc2)) missing.push('t2');
-      if (!isFinite(Gh)) missing.push('G_гор');
-      if (!isFinite(Gc)) missing.push('G_хол');
-      if (!isFinite(Q)) missing.push('Q');
-      throw new Error(`Режим ${idx + 1}: недостаточно данных. Не хватает: ${missing.join(', ')}.`);
+      throw new Error(`Режим ${idx + 1}: Для расчёта LMTD нужны все 4 температуры. Не хватает: ${missing.join(', ')}.`);
     }
 
     // Проверка на пересечение
@@ -276,7 +281,8 @@ function calc(root) {
       lmtd = (dtBig - dtSmall) / Math.log(dtBig / dtSmall);
     }
 
-    const A = isNaN(lmtd) ? NaN : Q / (k * lmtd);
+    // Рассчитываем площадь, если есть Q и LMTD
+    const A = (!isFinite(Q) || isNaN(lmtd) || hasIntersection) ? NaN : Q / (k * lmtd);
 
     results.push({
       idx: idx + 1, flow, th1, th2, tc1, tc2, Gh, Gc, Q, lmtd, A, hasIntersection,
@@ -303,22 +309,21 @@ function calc(root) {
     updateField(res.el.th2, res.th2, res.initial.th2);
     updateField(res.el.tc1, res.tc1, res.initial.tc1);
     updateField(res.el.tc2, res.tc2, res.initial.tc2);
-    updateField(res.el.Gh, res.Gh, res.initial.Gh, 3600); // обратно в кг/ч
-    updateField(res.el.Gc, res.Gc, res.initial.Gc, 3600); // обратно в кг/ч
-    updateField(res.el.Q, res.Q, res.initial.Q, 1/1000);  // обратно в кВт
+    updateField(res.el.Gh, res.Gh, res.initial.Gh, 3600);
+    updateField(res.el.Gc, res.Gc, res.initial.Gc, 3600);
+    updateField(res.el.Q, res.Q, res.initial.Q, 1/1000);
   });
 
   // Находим "самый тяжелый" режим (наибольшая площадь A)
   let maxA = -1;
   let maxAIdx = -1;
   results.forEach((res, i) => {
-    if (!res.hasIntersection && res.A > maxA) {
+    if (!res.hasIntersection && isFinite(res.A) && res.A > maxA) {
       maxA = res.A;
       maxAIdx = i;
     }
   });
 
-  // Генерация таблицы
   let tableHeaders = `<tr style="border-bottom: 2px solid var(--border); text-align: left;">
     <th style="padding: 8px 4px; color: var(--text-muted); font-weight: 500;">Параметр</th>`;
   results.forEach(r => {
@@ -345,16 +350,16 @@ function calc(root) {
     <div class="result-box">
       <h3>Сводная таблица режимов</h3>
       ${maxAIdx !== -1 ? `<p style="margin-top: -10px; margin-bottom: 15px; color: #b91c1c; font-size: 13.5px;">
-        🏆 Самый тяжелый режим: <b>Режим ${maxAIdx + 1}</b> (наибольшая требуемая площадь поверхности).
+        🏆 Самый тяжелый режим: <b>Режим ${maxAIdx + 1}</b> (наибольшая требуемая площадь).
       </p>` : ''}
       <div style="overflow-x: auto;">
         <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 450px;">
           <thead>${tableHeaders}</thead>
           <tbody>
             ${createRow('Схема', r => r.flow === 'counter' ? 'Противоток' : 'Прямоток')}
-            ${createRow('Q, кВт', r => fmt(r.Q / 1000, 2))}
+            ${createRow('Q, кВт', r => isFinite(r.Q) ? fmt(r.Q / 1000, 2) : '—')}
             ${createRow('LMTD, K', r => r.hasIntersection ? '<span style="color: #b91c1c;">NaN</span>' : fmt(r.lmtd, 2), true)}
-            ${createRow('Площадь A, м²', r => r.hasIntersection ? '—' : fmt(r.A, 3))}
+            ${createRow('Площадь A, м²', r => (r.hasIntersection || !isFinite(r.A)) ? '—' : fmt(r.A, 3))}
             ${createRow('Пересечение', r => r.hasIntersection ? '❌ Да' : '✅ Нет')}
           </tbody>
         </table>
@@ -362,7 +367,6 @@ function calc(root) {
     </div>
   `;
 
-  // Графики для каждого режима
   let graphsHTML = '';
   results.forEach(r => {
     const isHeavy = r.idx === (maxAIdx + 1);
@@ -386,7 +390,6 @@ function calc(root) {
   return tableHTML + graphsBoxHTML;
 }
 
-// График остается без изменений
 function niceStep(rawStep) {
   const exp = Math.floor(Math.log10(rawStep));
   const f = rawStep / Math.pow(10, exp);
@@ -412,43 +415,64 @@ function drawGraph(m, title) {
   const mapY = t => padT + plotH - ((t - tMin) / tRange) * plotH;
   const mapX = x => padL + x * plotW;
 
-  let hotX1, hotY1, hotX2, hotY2;
-  let coldX1, coldY1, coldX2, coldY2;
-
-  if (m.flow === 'counter') {
-    hotX1 = 0; hotY1 = m.th1; hotX2 = 1; hotY2 = m.th2;
-    coldX1 = 0; coldY1 = m.tc2; coldX2 = 1; coldY2 = m.tc1;
-  } else {
-    hotX1 = 0; hotY1 = m.th1; hotX2 = 1; hotY2 = m.th2;
-    coldX1 = 0; coldY1 = m.tc1; coldX2 = 1; coldY2 = m.tc2;
-  }
-
-  let crossT = null;
-  const dyHot = hotY2 - hotY1;
-  const dyCold = coldY2 - coldY1;
-  
-  if (Math.abs(dyHot - dyCold) > 1e-9) {
-    const t = (coldY1 - hotY1) / (dyHot - dyCold);
-    if (t > 0 && t < 1) crossT = t;
-  }
-
   let paths = '';
   
-  if (crossT !== null) {
-    const hxMid = mapX(hotX1 + (hotX2 - hotX1) * crossT);
-    const hyMid = mapY(hotY1 + dyHot * crossT);
-    paths += `<line x1="${mapX(hotX1)}" y1="${mapY(hotY1)}" x2="${hxMid}" y2="${hyMid}" stroke="#e74c3c" stroke-width="3" stroke-linecap="round" />`;
-    paths += `<line x1="${hxMid}" y1="${hyMid}" x2="${mapX(hotX2)}" y2="${mapY(hotY2)}" stroke="#e74c3c" stroke-width="3" stroke-dasharray="6,4" stroke-linecap="round" />`;
-    
-    const cxMid = mapX(coldX1 + (coldX2 - coldX1) * crossT);
-    const cyMid = mapY(coldY1 + dyCold * crossT);
-    paths += `<line x1="${mapX(coldX1)}" y1="${mapY(coldY1)}" x2="${cxMid}" y2="${cyMid}" stroke="#3498db" stroke-width="3" stroke-linecap="round" />`;
-    paths += `<line x1="${cxMid}" y1="${cyMid}" x2="${mapX(coldX2)}" y2="${mapY(coldY2)}" stroke="#3498db" stroke-width="3" stroke-dasharray="6,4" stroke-linecap="round" />`;
-    
-    paths += `<circle cx="${hxMid}" cy="${hyMid}" r="4" fill="#f39c12" stroke="#fff" stroke-width="2" />`;
-  } else {
+  // Если есть пересечение (NaN), рисуем прямые линии
+  if (m.hasIntersection) {
+    let hotX1 = 0, hotY1 = m.th1, hotX2 = 1, hotY2 = m.th2;
+    let coldX1 = 0, coldY1 = m.flow === 'counter' ? m.tc2 : m.tc1;
+    let coldX2 = 1, coldY2 = m.flow === 'counter' ? m.tc1 : m.tc2;
+
     paths += `<line x1="${mapX(hotX1)}" y1="${mapY(hotY1)}" x2="${mapX(hotX2)}" y2="${mapY(hotY2)}" stroke="#e74c3c" stroke-width="3" stroke-linecap="round" />`;
     paths += `<line x1="${mapX(coldX1)}" y1="${mapY(coldY1)}" x2="${mapX(coldX2)}" y2="${mapY(coldY2)}" stroke="#3498db" stroke-width="3" stroke-linecap="round" />`;
+  } else {
+    // Строим нелинейные (экспоненциальные) кривые
+    const steps = 50;
+    let pathHot = '';
+    let pathCold = '';
+
+    let dT1, dT2;
+    if (m.flow === 'counter') {
+      dT1 = m.th1 - m.tc2; // T1 - t2
+      dT2 = m.th2 - m.tc1; // T2 - t1
+    } else {
+      dT1 = m.th1 - m.tc1; // T1 - t1
+      dT2 = m.th2 - m.tc2; // T2 - t2
+    }
+
+    const ratio = dT2 / dT1;
+
+    for (let i = 0; i <= steps; i++) {
+      const x = i / steps;
+      let fx;
+
+      // Если разница температур постоянна (водяные эквиваленты равны)
+      if (Math.abs(ratio - 1) < 1e-6) {
+        fx = x;
+      } else {
+        fx = (dT1 - dT1 * Math.pow(ratio, x)) / (dT1 - dT2);
+      }
+
+      const Th_x = m.th1 + (m.th2 - m.th1) * fx;
+      const Tc_x = m.flow === 'counter' 
+        ? m.tc2 + (m.tc1 - m.tc2) * fx 
+        : m.tc1 + (m.tc2 - m.tc1) * fx;
+
+      const px = mapX(x);
+      const pyH = mapY(Th_x);
+      const pyC = mapY(Tc_x);
+
+      if (i === 0) {
+        pathHot = `M ${px} ${pyH}`;
+        pathCold = `M ${px} ${pyC}`;
+      } else {
+        pathHot += ` L ${px} ${pyH}`;
+        pathCold += ` L ${px} ${pyC}`;
+      }
+    }
+
+    paths += `<path d="${pathHot}" stroke="#e74c3c" stroke-width="3" fill="none" stroke-linecap="round" />`;
+    paths += `<path d="${pathCold}" stroke="#3498db" stroke-width="3" fill="none" stroke-linecap="round" />`;
   }
 
   const step = niceStep(tRange / 8);
@@ -470,7 +494,7 @@ function drawGraph(m, title) {
   let arrows = '';
   if (m.flow === 'counter') {
     arrows += `<text x="${padL + plotW/2}" y="${padT + plotH + 18}" text-anchor="middle" font-size="12" fill="#e74c3c">T1 ➔ T2</text>`;
-    arrows += `<text x="${padL + plotW/2}" y="${padT + plotH + 34}" text-anchor="middle" font-size="12" fill="#3498db">t2 ➔ t1</text>`;
+    arrows += `<text x="${padL + plotW/2}" y="${padT + plotH + 34}" text-anchor="middle" font-size="12" fill="#3498db">t2 ⬅ t1</text>`;
   } else {
     arrows += `<text x="${padL + plotW/2}" y="${padT + plotH + 18}" text-anchor="middle" font-size="12" fill="#e74c3c">T1 ➔ T2</text>`;
     arrows += `<text x="${padL + plotW/2}" y="${padT + plotH + 34}" text-anchor="middle" font-size="12" fill="#3498db">t1 ➔ t2</text>`;
