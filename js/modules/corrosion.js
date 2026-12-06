@@ -1,14 +1,15 @@
 import { renderGeneral } from './corrosion/general.js';
 import { renderPitting } from './corrosion/pitting.js';
 import { renderAluminum } from './corrosion/aluminum.js';
-import { renderElastomers } from './corrosion/elastomers.js'; // <-- ВАЖНО: импорт эластомеров
+import { renderElastomers } from './corrosion/elastomers.js';
+import { renderH2S } from './corrosion/h2s.js';
 
 const SUB_MODULES = [
   { id: 'general', title: 'Общая таблица', icon: '📋', desc: 'Стойкость металлов и эластомеров к типовым средам', render: renderGeneral },
   { id: 'pitting', title: 'Питтинговая коррозия', icon: '🎯', desc: 'Расчёт стойкости нержавеющих сталей к хлоридам', render: renderPitting },
   { id: 'aluminum', title: 'Коррозия алюминия', icon: '🥫', desc: 'Химическая совместимость алюминия', render: renderAluminum },
-  // ВОТ ОНА, НАША НОВАЯ КНОПКА:
   { id: 'elastomers', title: 'Эластомеры', icon: '⭕', desc: 'Химстойкость резин и уплотнений', render: renderElastomers },
+  { id: 'h2s', title: 'Сероводород (H₂S / NACE)', icon: '☣️', desc: 'Расчёт p(H₂S), точки росы и подбор сплавов по NACE MR0175', render: renderH2S },
 ];
 
 export function renderCorrosion(root) {
