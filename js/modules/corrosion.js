@@ -2,6 +2,7 @@ import { renderGeneral } from './corrosion/general.js';
 import { renderPitting } from './corrosion/pitting.js';
 import { renderAluminum } from './corrosion/aluminum.js';
 import { renderElastomers } from './corrosion/elastomers.js'; // <-- ВАЖНО: импорт эластомеров
+import { renderH2S } from './corrosion/h2s.js';
 
 const SUB_MODULES = [
   { id: 'general', title: 'Общая таблица', icon: '📋', desc: 'Стойкость металлов и эластомеров к типовым средам', render: renderGeneral },
