@@ -30,7 +30,7 @@ export const MODULES = [
     icon: '🔥',
     desc: 'Среднелогарифмический температурный напор и расчёт поверхности',
     enabled: true,
-    render: lazyRender(() => import('./modules/lmtd.js'), 'renderLmtd'),
+    render: lazyRender(() => import('./modules/lmtd.js'), 'renderLMTD'),
   },
   {
     id: 'steam',
