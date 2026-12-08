@@ -24,6 +24,12 @@
     <span>EngTools · инженерный помощник</span>
   </footer>
 
-  <script type="module" src="js/app.js"></script>
+  <script type="module">
+  const s = document.createElement('script');
+  s.type = 'module';
+  s.src = `./js/app.js?v=${Date.now()}`;
+  document.body.appendChild(s);
+</script>
+
 </body>
 </html>

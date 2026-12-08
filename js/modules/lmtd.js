@@ -1,5 +1,6 @@
 import { renderLMTD as renderLmtdCalc } from './lmtd/lmtd_calc.js';
 import { renderScaling } from './lmtd/scaling.js';
+import { renderFouling } from './lmtd/fouling.js';
 
 const SUB_MODULES = [
   {
@@ -16,7 +17,15 @@ const SUB_MODULES = [
     desc: 'Влияние вязкости μ, скорости v и угла шеврона β (HTRI) в %',
     render: renderScaling,
   },
+  {
+    id: 'fouling',
+    title: 'Загрязнение и самоочистка',
+    icon: '🧼',
+    desc: 'Сдвиг τw, ловушка запаса и кривая Керна–Ситона (365 дн.)',
+    render: renderFouling,
+  },
 ];
+
 
 export function renderLMTD(root) {
   root.innerHTML = `
