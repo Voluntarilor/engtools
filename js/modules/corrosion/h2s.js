@@ -1,4 +1,5 @@
 import { fmt, parseNum } from '../../utils.js';
+import { renderNaceFlowchart } from './nace_flow.js';
 
 const MW = { H2S: 34.08, H2O: 18.015, CO2: 44.01, CH4: 16.04, N2: 28.013 };
 
@@ -155,6 +156,7 @@ function waterDewPointC(pH2O_MPa) {
   const C = isHigh ? 244.485 : 233.426;
   return B / (A - Math.log10(p_mmHg)) - C;
 }
+
 export function renderH2S(container) {
   container.innerHTML = [
     '<style>',
@@ -219,6 +221,7 @@ export function renderH2S(container) {
     '<div class="h2s-card" id="h2s-results-area"></div>',
     '</div>',
   ].join('');
+
   document.getElementById('btn-h2s-calc').addEventListener('click', runH2SCalc);
 
   function runH2SCalc() {
@@ -299,6 +302,7 @@ export function renderH2S(container) {
       if (warn) return { ...a, cls: 'b-warn', st: '⚠️ Огранич.', reason: reasons.join(' ') };
       return { ...a, cls: 'b-ok', st: '✅ Подходит', reason: 'В пределах ' + a.naceRef + ' (Cl⁻ ≤ ' + a.maxCl + ' ppm, pH ≥ ' + a.minPh + ', T ≤ ' + a.maxT + ' °C).' };
     });
+
     const okNames = evaluated.filter(x => x.cls === 'b-ok').map(x => x.name + ' (' + x.gost + ' — ' + x.naceRef + ')');
     const recText = okNames.length ? okNames.join(';\n     ') : 'Требуются никелевые сплавы класса Hastelloy C-276 (ISO 15156-3, Табл. A.14) или осушка газа.';
 
@@ -326,6 +330,7 @@ export function renderH2S(container) {
       '<td class="mono-code">' + a.astm + '</td><td class="mono-code">' + a.en + '</td><td class="mono-code"><b>' + a.gost + '</b></td>' +
       '<td style="text-align:center;font-weight:600;">' + a.pren + '</td><td><span class="' + a.cls + '">' + a.st + '</span></td></tr>'
     ).join('');
+
     document.getElementById('h2s-results-area').innerHTML =
       '<div class="pipe-hero">' +
         '<div class="pipe-top"><span>Поток газа (' + fmt(yH2S * 100, 2) + '% мол. H₂S | p(CO₂) = ' + fmt(pCO2_MPa * 1000, 1) + ' кПа)</span><span style="color:' + waveColor + ';font-weight:700;">' + phaseBadge + '</span></div>' +
@@ -343,16 +348,12 @@ export function renderH2S(container) {
       '<div style="overflow-x:auto;"><table class="h2s-tbl"><thead><tr><th>Класс материала, пункт NACE и обоснование</th><th>ASTM / UNS</th><th>EN</th><th>ГОСТ</th><th>PREN</th><th>Статус</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
       '<div class="h2s-sec" style="margin-top:20px;">Готовый текст для технического запроса (TQ)</div>' +
       '<textarea class="tq-box" id="h2s-tq-box" readonly>' + tqLines + '</textarea>' +
-      '<div class="tq-btns"><button type="button" class="btn btn-primary" id="btn-h2s-copy">📋 Копировать текст TQ</button><button type="button" class="btn btn-secondary" id="btn-h2s-print" style="background:#f1f5f9;">🖨️ Печать отчёта</button></div>' +
-      '<details style="margin-top:18px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 14px;">' +
-        '<summary style="font-weight:700;font-size:13px;color:var(--primary);cursor:pointer;">📚 Справочник по пунктам NACE MR0175 / ISO 15156 (почему дуплекс строже 316L)</summary>' +
-        '<ul style="font-size:12.5px;color:#334155;line-height:1.55;margin-top:8px;padding-left:18px;">' +
-          '<li><b>Углеродистые стали P265GH / P355NL2 (ISO 15156-2, п. 7–8, Прил. A.2 и B):</b> допускаются в кислой среде только при твёрдости <b>≤ 22 HRC</b>, содержании Ni < 1%, проведении PWHT и контроле листового проката на расслоение (HIC) по <b>NACE TM0284</b>.</li>' +
-          '<li><b>Аустенитные стали AISI 316L / 316Ti (ISO 15156-3, Прил. A, Табл. A.2):</b> 100% аустенитная (ГЦК) решётка стойка к SSC до <b>p(H₂S) ≤ 100 кПа (15 psi)</b> при T ≤ 60 °C и ≤ 22 HRC, но уязвима к хлоридному питтингу при Cl⁻ > 50–100 ppm.</li>' +
-          '<li><b>Дуплексные стали 2205 и 2507 (ISO 15156-3, Прил. A, Табл. A.24 и A.25):</b> содержат ~50% феррита (ОЦК), который активно поглощает атомарный водород. Поэтому стандарт жёстко ограничивает <b>p(H₂S) ≤ 10–20 кПа (1.5–3.0 psi)</b> независимо от высокого PREN.</li>' +
-          '<li><b>Супераустенитные и никелевые сплавы 904L / 254 SMO / Alloy 825 / C-276 (ISO 15156-3, Табл. A.8, A.13, A.14):</b> сочетают аустенитную матрицу с высоким легированием Mo/Ni и применяются при одновременном высоком p(H₂S) и высоком содержании хлоридов Cl⁻.</li>' +
-        '</ul>' +
-      '</details>';
+      '<div class="tq-btns">' +
+        '<button type="button" class="btn btn-primary" id="btn-h2s-copy">📋 Копировать текст TQ</button>' +
+        '<button type="button" class="btn btn-secondary" id="btn-h2s-print" style="background:#f1f5f9;">🖨️ Печать отчёта</button>' +
+        '<button type="button" class="btn btn-secondary" id="btn-h2s-flow" style="background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;">🧭 Интерактивная карта NACE</button>' +
+      '</div>' +
+      '<div id="h2s-flow-slot" hidden></div>';
 
     document.getElementById('btn-h2s-copy').addEventListener('click', async () => {
       const box = document.getElementById('h2s-tq-box');
@@ -364,7 +365,21 @@ export function renderH2S(container) {
         setTimeout(() => { btn.textContent = old; }, 2000);
       } catch { box.select(); document.execCommand('copy'); }
     });
+
     document.getElementById('btn-h2s-print').addEventListener('click', () => window.print());
+
+    const flowBtn = document.getElementById('btn-h2s-flow');
+    const flowSlot = document.getElementById('h2s-flow-slot');
+    flowBtn.addEventListener('click', () => {
+      const opening = flowSlot.hidden;
+      flowSlot.hidden = !opening;
+      flowBtn.textContent = opening ? '✖️ Скрыть карту NACE' : '🧭 Интерактивная карта NACE';
+      if (opening) {
+        renderNaceFlowchart(flowSlot, { isWet, isSour });
+        flowSlot.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
   }
   runH2SCalc();
 }
+
