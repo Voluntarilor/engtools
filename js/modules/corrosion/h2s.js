@@ -6,6 +6,7 @@ const ALLOYS = [
   {
     id: 'cs',
     name: 'Углеродистая сталь (HIC/SSC)',
+    naceRef: 'ISO 15156-2, п. 6–8, Прил. A.2 и B (NACE TM0284)',
     astm: 'SA-106 Gr. B',
     en: 'P265GH',
     gost: '09Г2С',
@@ -14,11 +15,26 @@ const ALLOYS = [
     maxCl: 100000,
     minPh: 4.5,
     maxT: 250,
-    note: 'Нормализация/отпуск, ≤ 22 HRC (248 HV), контроль HIC/SSC при p(H₂S) ≥ 0.3 кПа во влажной среде.',
+    note: 'Нормализация/PWHT, твёрдость ≤ 22 HRC (248 HV10), Ni < 1%, контроль HIC/SWC по NACE TM0284 при p(H₂S) ≥ 0.3 кПа во влажной среде.',
+  },
+  {
+    id: 'p355nl',
+    name: 'Сталь P355NL1 / P355NL2 (мелкозерн.)',
+    naceRef: 'ISO 15156-2, п. 7–8, Прил. A.2 и B (NACE TM0284)',
+    astm: 'SA-516 Gr. 70',
+    en: '1.0566 / 1.1106',
+    gost: '09Г2С (кат. 12–17)',
+    pren: '—',
+    maxH2S_wet: 0.0003,
+    maxCl: 100000,
+    minPh: 4.5,
+    maxT: 250,
+    note: 'Нормализованная мелкозернистая сталь (EN 10028-3) для низких T (до -40/-50 °C). P355NL2 (1.1106) имеет пониженное содержание S и P — предпочтительна для HIC/SSC (≤ 22 HRC, PWHT).',
   },
   {
     id: '316ti',
     name: 'AISI 316Ti / 316L',
+    naceRef: 'ISO 15156-3, Прил. A, п. A.2, Табл. A.2',
     astm: 'UNS S31635',
     en: '1.4571',
     gost: '10Х17Н13М2Т',
@@ -27,24 +43,26 @@ const ALLOYS = [
     maxCl: 50,
     minPh: 4.5,
     maxT: 60,
-    note: 'Закалка на твёрдый раствор, ≤ 22 HRC. При T > 60 °C и Cl⁻ высок риск Cl-SCC!',
+    note: 'Аустенитная структура (ГЦК): допускает p(H₂S) до 100 кПа (15 psi) при T ≤ 60 °C, закалке на тв. раствор и ≤ 22 HRC, но чувствительна к питтингу при Cl⁻ > 50–100 ppm.',
   },
   {
     id: '2205',
     name: 'Duplex 2205',
+    naceRef: 'ISO 15156-3, Прил. A, п. A.7, Табл. A.24',
     astm: 'UNS S31803',
     en: '1.4462',
     gost: '03Х22Н6М2',
     pren: '35',
-    maxH2S_wet: 0.02,
+    maxH2S_wet: 0.01,
     maxCl: 5000,
     minPh: 4.0,
     maxT: 150,
-    note: 'Строгий предел p(H₂S) ≤ 0.02 МПа (3 psi) во влажной среде! Твёрдость ≤ 28 HRC.',
+    note: 'Строгий лимит p(H₂S) ≤ 10 кПа (1.5 psi в актуал. ред.; до 20 кПа в ранних ред.) из-за водородного охрупчивания феррита! ≤ 28 HRC, феррит 40–60%.',
   },
   {
     id: '2507',
     name: 'Super Duplex 2507',
+    naceRef: 'ISO 15156-3, Прил. A, п. A.7, Табл. A.25',
     astm: 'UNS S32750',
     en: '1.4410',
     gost: '03Х25Н7М4',
@@ -53,11 +71,12 @@ const ALLOYS = [
     maxCl: 50000,
     minPh: 3.5,
     maxT: 180,
-    note: 'Высокий PREN > 40, но предел p(H₂S) ≤ 0.02 МПа (3 psi) во влажной среде. ≤ 32 HRC.',
+    note: 'Высокий PREN > 40 защищает от Cl⁻, но по Табл. A.25 предел p(H₂S) ≤ 20 кПа (3.0 psi) во влажной среде из-за ферритной фазы. ≤ 32 HRC, феррит 35–65%.',
   },
   {
     id: '904l',
     name: 'Alloy 904L',
+    naceRef: 'ISO 15156-3, Прил. A, п. A.3, Табл. A.8',
     astm: 'UNS N08904',
     en: '1.4539',
     gost: '06ХН28МДТ',
@@ -66,11 +85,12 @@ const ALLOYS = [
     maxCl: 5000,
     minPh: 3.5,
     maxT: 120,
-    note: 'Закалка на твёрдый раствор, ≤ 22–35 HRC (ISO 15156-3, Табл. A.8).',
+    note: 'Высоколегированная аустенитная сталь: закалка на твёрдый раствор, твёрдость ≤ 22–35 HRC (по Табл. A.8). Стойка к сочетанию H₂S + Cl⁻.',
   },
   {
     id: '254smo',
     name: '254 SMO (6Mo)',
+    naceRef: 'ISO 15156-3, Прил. A, п. A.3, Табл. A.8',
     astm: 'UNS S31254',
     en: '1.4547',
     gost: '01Х20Н18М6АФ',
@@ -79,11 +99,12 @@ const ALLOYS = [
     maxCl: 20000,
     minPh: 3.0,
     maxT: 130,
-    note: 'Супераустенитная 6Mo сталь (PREN ~43). Закалка на твёрдый раствор, ≤ 35 HRC.',
+    note: 'Супераустенитная 6Mo сталь (PREN ~43). Закалка на твёрдый раствор, твёрдость ≤ 35 HRC.',
   },
   {
     id: '825',
     name: 'Alloy 825',
+    naceRef: 'ISO 15156-3, Прил. A, п. A.4, Табл. A.13',
     astm: 'UNS N08825',
     en: '2.4858',
     gost: 'ХН38ВТ',
@@ -92,10 +113,12 @@ const ALLOYS = [
     maxCl: 100000,
     minPh: 2.5,
     maxT: 200,
-    note: 'Отожжённое состояние, ≤ 35 HRC. Высокие p(H₂S), T и Cl⁻ (без S⁰).',
-  },  {
+    note: 'Никель-железо-хромовый сплав: отожжённое состояние, ≤ 35 HRC. Высокие p(H₂S), T и Cl⁻ (при отсутствии элементарной серы S⁰).',
+  },
+  {
     id: 'c276',
     name: 'Hastelloy C-276',
+    naceRef: 'ISO 15156-3, Прил. A, п. A.4, Табл. A.14',
     astm: 'UNS N10276',
     en: '2.4819',
     gost: 'ХН65МВУ',
@@ -104,10 +127,12 @@ const ALLOYS = [
     maxCl: 200000,
     minPh: 1.0,
     maxT: 250,
-    note: 'Никель-молибден-хромовый сплав (ISO 15156-3, Табл. A.14). Отожжённое состояние, ≤ 35 HRC. Максимальная стойкость к H₂S, Cl⁻, низкому pH и элементарной сере S⁰.',
-  },  {
+    note: 'Никель-молибден-хромовый сплав: отожжённое состояние, ≤ 35 HRC. Максимальная стойкость к H₂S, Cl⁻, низкому pH и элементарной сере S⁰.',
+  },
+  {
     id: 'ti-gr2',
     name: 'Titanium Grade 2 / Gr. 12',
+    naceRef: 'ISO 15156-3, Прил. A, п. A.11, Табл. A.35 / A.36',
     astm: 'UNS R50400',
     en: '3.7035',
     gost: 'ВТ1-0',
@@ -116,10 +141,8 @@ const ALLOYS = [
     maxCl: 200000,
     minPh: 2.0,
     maxT: 250,
-    note: 'Титановый сплав (ISO 15156-3, Табл. A.35 / A.36). Высокая стойкость к H₂S и Cl⁻, но избегать гальванической пары со сталью и безводного метанола (риск водородного охрупчивания).',
+    note: 'Высокая стойкость к H₂S и Cl⁻, но избегать гальванической пары со сталью и безводного метанола (риск водородного охрупчивания).',
   },
-
-
 ];
 
 function waterDewPointC(pH2O_MPa) {
@@ -158,11 +181,12 @@ export function renderH2S(container) {
     '.h2s-tbl th { background: #1e293b; color: #fff; padding: 9px 8px; text-align: left; font-weight: 600; border: 1px solid #334155; white-space: nowrap; }',
     '.h2s-tbl td { padding: 9px 8px; border: 1px solid #e2e8f0; vertical-align: top; }',
     '.h2s-tbl tr:nth-child(even) { background: #f8fafc; }',
+    '.nace-tag { display: inline-block; margin-top: 3px; padding: 2px 6px; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 4px; font-size: 11px; font-weight: 600; }',
     '.mono-code { font-family: monospace; font-size: 12px; color: #334155; white-space: nowrap; }',
     '.b-ok { display: inline-block; padding: 3px 8px; border-radius: 99px; background: #dcfce7; color: #166534; font-weight: 700; font-size: 11.5px; white-space: nowrap; }',
     '.b-warn { display: inline-block; padding: 3px 8px; border-radius: 99px; background: #fef9c3; color: #854d0e; font-weight: 700; font-size: 11.5px; white-space: nowrap; }',
     '.b-no { display: inline-block; padding: 3px 8px; border-radius: 99px; background: #fee2e2; color: #991b1b; font-weight: 700; font-size: 11.5px; white-space: nowrap; }',
-    '.tq-box { width: 100%; min-height: 160px; font-family: monospace; font-size: 12px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; color: #1e293b; resize: vertical; line-height: 1.45; box-sizing: border-box; }',
+    '.tq-box { width: 100%; min-height: 165px; font-family: monospace; font-size: 12px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; color: #1e293b; resize: vertical; line-height: 1.45; box-sizing: border-box; }',
     '.tq-btns { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }',
     '</style>',
     '<div class="h2s-grid">',
@@ -251,8 +275,8 @@ export function renderH2S(container) {
     const vTitle = !isWet
       ? 'СУХОЙ ГАЗ (Dry Service) — конденсация влаги не ожидается'
       : !isSour
-      ? 'ВЛАЖНАЯ СРЕДА, но p(H₂S) < 0.3 кПа (ниже порога NACE)'
-      : 'КИСЛАЯ СРЕДА (SOUR SERVICE) — превышен порог NACE MR0175 (0.3 кПа / 0.05 psia)';
+      ? 'ВЛАЖНАЯ СРЕДА, но p(H₂S) < 0.3 кПа (ниже порога NACE MR0175-2, п. 6)'
+      : 'КИСЛАЯ СРЕДА (SOUR SERVICE) — превышен порог NACE MR0175-2 (0.3 кПа / 0.05 psia)';
 
     const evaluated = ALLOYS.map(a => {
       if (!isWet) {
@@ -261,48 +285,52 @@ export function renderH2S(container) {
       }
       const reasons = [];
       let fail = false, warn = false;
-      if (a.id === 'cs') {
-        if (isSour) { warn = true; reasons.push('p(H₂S) ≥ 0.3 кПа: сталь HIC/SSC (≤ 22 HRC); p(CO₂) = ' + fmt(pCO2_MPa * 1000, 1) + ' кПа.'); }
+      if (a.id === 'cs' || a.id === 'p355nl') {
+        if (isSour) { warn = true; reasons.push('p(H₂S) ≥ 0.3 кПа: сталь HIC/SSC (≤ 22 HRC, PWHT); p(CO₂) = ' + fmt(pCO2_MPa * 1000, 1) + ' кПа.'); }
         else { reasons.push('p(H₂S) < 0.3 кПа; контролировать CO₂-коррозию.'); }
         if (ph < a.minPh) { fail = true; reasons.push('Низкий pH (' + ph + ' < ' + a.minPh + ').'); }
       } else {
-        if (pH2S_MPa > a.maxH2S_wet) { fail = true; reasons.push('p(H₂S) ' + fmt(pH2S_MPa, 4) + ' > ' + a.maxH2S_wet + ' МПа.'); }
+        if (pH2S_MPa > a.maxH2S_wet) { fail = true; reasons.push('p(H₂S) ' + fmt(pH2S_MPa, 4) + ' > ' + a.maxH2S_wet + ' МПа (' + fmt(a.maxH2S_wet * 1000, 0) + ' кПа).'); }
         if (cl > a.maxCl) { fail = true; reasons.push('Cl⁻ ' + cl + ' > ' + a.maxCl + ' ppm.'); }
         if (ph < a.minPh) { fail = true; reasons.push('pH ' + ph + ' < ' + a.minPh + '.'); }
         if (T_op > a.maxT) { fail = true; reasons.push('T ' + T_op + ' > ' + a.maxT + ' °C.'); }
       }
       if (fail) return { ...a, cls: 'b-no', st: '❌ Не рек.', reason: reasons.join(' ') };
       if (warn) return { ...a, cls: 'b-warn', st: '⚠️ Огранич.', reason: reasons.join(' ') };
-      return { ...a, cls: 'b-ok', st: '✅ Подходит', reason: 'В пределах ISO 15156-3 (Cl⁻ ≤ ' + a.maxCl + ' ppm, pH ≥ ' + a.minPh + ', T ≤ ' + a.maxT + ' °C).' };
+      return { ...a, cls: 'b-ok', st: '✅ Подходит', reason: 'В пределах ' + a.naceRef + ' (Cl⁻ ≤ ' + a.maxCl + ' ppm, pH ≥ ' + a.minPh + ', T ≤ ' + a.maxT + ' °C).' };
     });
-
-    const okNames = evaluated.filter(x => x.cls === 'b-ok').map(x => x.name + ' (' + x.gost + ')');
-    const recText = okNames.length ? okNames.join('; ') : 'Требуются никелевые сплавы класса Hastelloy C-276 или осушка газа.';
+    const okNames = evaluated.filter(x => x.cls === 'b-ok').map(x => x.name + ' (' + x.gost + ' — ' + x.naceRef + ')');
+    const recText = okNames.length ? okNames.join(';\n     ') : 'Требуются никелевые сплавы класса Hastelloy C-276 (ISO 15156-3, Табл. A.14) или осушка газа.';
 
     const tqLines = [
-      'ОБОСНОВАНИЕ ВЫБОРА МАТЕРИАЛОВ (NACE MR0175 / ISO 15156)',
+      'ОБОСНОВАНИЕ ВЫБОРА МАТЕРИАЛОВ ПО NACE MR0175 / ISO 15156',
       '1. Параметры среды:',
       '   - Давление: ' + fmt(P_MPa, 3) + ' МПа (абс.); T раб / T мин: ' + fmt(T_op, 1) + ' / ' + fmt(T_min, 1) + ' °C' + (tMinDef ? ' (T_мин = T_раб)' : ''),
       '   - Состав (мол.): H2S = ' + fmt(yH2S * 100, 3) + '%, H2O = ' + fmt(yH2O * 100, 3) + '%, CO2 = ' + fmt(yCO2 * 100, 2) + '%',
       '   - Парц. давления: p(H2S) = ' + fmt(pH2S_kPa, 3) + ' кПа (' + fmt(pH2S_psi, 3) + ' psia); p(CO2) = ' + fmt(pCO2_MPa * 1000, 2) + ' кПа',
       '   - Точка росы воды: ' + (yH2O > 0 ? fmt(T_dew, 1) + ' °C (запас до T_мин: ' + fmt(marginMin, 1) + ' °C)' : 'влаги нет'),
       '   - Водная фаза: Cl- = ' + cl + ' ppm, pH = ' + ph + (phDef ? ' (по умолчанию)' : ''),
-      '2. Заключение NACE: ' + vTitle,
-      '3. Рекомендуемые материалы: ' + recText,
-      '4. Примечания: закалка на твёрдый раствор (аустенитные), твёрдость <= 22 HRC, продувка сухим N2 при пуске/останове.'
+      '2. Заключение по ISO 15156-2 (п. 6, Рис. 1): ' + vTitle,
+      '3. Рекомендуемые материалы и ссылки на стандарт:',
+      '   - ' + recText,
+      '4. Обязательные требования стандарта:',
+      '   - Углеродистые стали (ISO 15156-2, Прил. A.2 и B): твёрдость <= 22 HRC (248 HV10), Ni < 1%, PWHT, испытание листового проката на HIC по NACE TM0284.',
+      '   - Аустенитные стали (ISO 15156-3, Табл. A.2): состояние закалки на твёрдый раствор, твёрдость <= 22 HRC.',
+      '   - Эксплуатация: продувка сухим N2 при пуске и останове для исключения конденсации кислой влаги.'
     ].join('\n');
 
     const rowsHtml = evaluated.map(a =>
-      '<tr><td><b>' + a.name + '</b><div style="font-size:11.5px;color:#475569;margin-top:2px;">' + a.reason + '</div><div style="font-size:11px;color:#64748b;font-style:italic;margin-top:2px;">' + a.note + '</div></td>' +
+      '<tr><td><b>' + a.name + '</b><div><span class="nace-tag">' + a.naceRef + '</span></div>' +
+      '<div style="font-size:11.5px;color:#475569;margin-top:4px;">' + a.reason + '</div>' +
+      '<div style="font-size:11px;color:#64748b;font-style:italic;margin-top:2px;">' + a.note + '</div></td>' +
       '<td class="mono-code">' + a.astm + '</td><td class="mono-code">' + a.en + '</td><td class="mono-code"><b>' + a.gost + '</b></td>' +
       '<td style="text-align:center;font-weight:600;">' + a.pren + '</td><td><span class="' + a.cls + '">' + a.st + '</span></td></tr>'
     ).join('');
-
     document.getElementById('h2s-results-area').innerHTML =
       '<div class="pipe-hero">' +
         '<div class="pipe-top"><span>Поток газа (' + fmt(yH2S * 100, 2) + '% мол. H₂S | p(CO₂) = ' + fmt(pCO2_MPa * 1000, 1) + ' кПа)</span><span style="color:' + waveColor + ';font-weight:700;">' + phaseBadge + '</span></div>' +
         '<div class="pipe-dots"></div>' +
-        '<div class="pipe-mid"><div><div class="pipe-stat-main">p(H₂S): ' + fmt(pH2S_kPa, 2) + ' кПа (' + fmt(pH2S_psi, 2) + ' psia)</div><div class="pipe-stat-sub">Порог NACE MR0175: 0.30 кПа (0.05 psia)</div></div>' +
+        '<div class="pipe-mid"><div><div class="pipe-stat-main">p(H₂S): ' + fmt(pH2S_kPa, 2) + ' кПа (' + fmt(pH2S_psi, 2) + ' psia)</div><div class="pipe-stat-sub">Порог NACE MR0175-2: 0.30 кПа (0.05 psia)</div></div>' +
         '<div style="text-align:right;"><div class="pipe-stat-main">Точка росы: ' + (yH2O > 0 ? fmt(T_dew, 1) + ' °C' : 'Нет H₂O') + '</div><div class="pipe-stat-sub">Запас до T мин: ' + (yH2O > 0 ? fmt(marginMin, 1) + ' °C' : '—') + '</div></div></div>' +
         '<svg class="pipe-svg" viewBox="0 0 800 50" preserveAspectRatio="none"><g class="wave-anim">' +
         '<path d="M0,25 Q100,5 200,25 T400,25 T600,25 T800,25 T1000,25 T1200,25 T1400,25 T1600,25" fill="none" stroke="' + waveColor + '" stroke-width="2.5" opacity="0.85"/>' +
@@ -311,11 +339,20 @@ export function renderH2S(container) {
       '</div>' +
       '<div class="verdict-bar ' + vClass + '"><div><div style="font-size:11px;font-weight:700;text-transform:uppercase;opacity:0.8;">Вердикт NACE MR0175 / ISO 15156</div><div style="font-size:14px;font-weight:700;margin-top:2px;">' + vTitle + '</div></div>' +
       '<div style="text-align:right;"><div style="font-size:11px;font-weight:700;text-transform:uppercase;opacity:0.8;">Запас по точке росы</div><div style="font-size:16px;font-weight:700;margin-top:2px;">' + (yH2O > 0 ? fmt(marginMin, 1) + ' °C' : 'Сухо') + '</div></div></div>' +
-      '<div class="h2s-sec">Матрица подбора и аналогов материалов</div>' +
-      '<div style="overflow-x:auto;"><table class="h2s-tbl"><thead><tr><th>Класс материала и обоснование</th><th>ASTM / UNS</th><th>EN</th><th>ГОСТ</th><th>PREN</th><th>Статус</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
+      '<div class="h2s-sec">Матрица подбора и ссылки на разделы NACE MR0175 / ISO 15156</div>' +
+      '<div style="overflow-x:auto;"><table class="h2s-tbl"><thead><tr><th>Класс материала, пункт NACE и обоснование</th><th>ASTM / UNS</th><th>EN</th><th>ГОСТ</th><th>PREN</th><th>Статус</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
       '<div class="h2s-sec" style="margin-top:20px;">Готовый текст для технического запроса (TQ)</div>' +
       '<textarea class="tq-box" id="h2s-tq-box" readonly>' + tqLines + '</textarea>' +
-      '<div class="tq-btns"><button type="button" class="btn btn-primary" id="btn-h2s-copy">📋 Копировать текст TQ</button><button type="button" class="btn btn-secondary" id="btn-h2s-print" style="background:#f1f5f9;">🖨️ Печать отчёта</button></div>';
+      '<div class="tq-btns"><button type="button" class="btn btn-primary" id="btn-h2s-copy">📋 Копировать текст TQ</button><button type="button" class="btn btn-secondary" id="btn-h2s-print" style="background:#f1f5f9;">🖨️ Печать отчёта</button></div>' +
+      '<details style="margin-top:18px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 14px;">' +
+        '<summary style="font-weight:700;font-size:13px;color:var(--primary);cursor:pointer;">📚 Справочник по пунктам NACE MR0175 / ISO 15156 (почему дуплекс строже 316L)</summary>' +
+        '<ul style="font-size:12.5px;color:#334155;line-height:1.55;margin-top:8px;padding-left:18px;">' +
+          '<li><b>Углеродистые стали P265GH / P355NL2 (ISO 15156-2, п. 7–8, Прил. A.2 и B):</b> допускаются в кислой среде только при твёрдости <b>≤ 22 HRC</b>, содержании Ni < 1%, проведении PWHT и контроле листового проката на расслоение (HIC) по <b>NACE TM0284</b>.</li>' +
+          '<li><b>Аустенитные стали AISI 316L / 316Ti (ISO 15156-3, Прил. A, Табл. A.2):</b> 100% аустенитная (ГЦК) решётка стойка к SSC до <b>p(H₂S) ≤ 100 кПа (15 psi)</b> при T ≤ 60 °C и ≤ 22 HRC, но уязвима к хлоридному питтингу при Cl⁻ > 50–100 ppm.</li>' +
+          '<li><b>Дуплексные стали 2205 и 2507 (ISO 15156-3, Прил. A, Табл. A.24 и A.25):</b> содержат ~50% феррита (ОЦК), который активно поглощает атомарный водород. Поэтому стандарт жёстко ограничивает <b>p(H₂S) ≤ 10–20 кПа (1.5–3.0 psi)</b> независимо от высокого PREN.</li>' +
+          '<li><b>Супераустенитные и никелевые сплавы 904L / 254 SMO / Alloy 825 / C-276 (ISO 15156-3, Табл. A.8, A.13, A.14):</b> сочетают аустенитную матрицу с высоким легированием Mo/Ni и применяются при одновременном высоком p(H₂S) и высоком содержании хлоридов Cl⁻.</li>' +
+        '</ul>' +
+      '</details>';
 
     document.getElementById('btn-h2s-copy').addEventListener('click', async () => {
       const box = document.getElementById('h2s-tq-box');
