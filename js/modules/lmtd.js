@@ -2,6 +2,7 @@ import { renderLMTD as renderLmtdCalc } from './lmtd/lmtd_calc.js';
 import { renderScaling } from './lmtd/scaling.js';
 import { renderFouling } from './lmtd/fouling.js';
 import { renderKettle } from './lmtd/kettle.js';
+import { renderGpheRig } from './lmtd/gphe_rig.js';
 
 const SUB_MODULES = [
   {
@@ -32,6 +33,14 @@ const SUB_MODULES = [
     desc: 'Расчёт сепарации Саудерса–Брауна, диаметра корпуса Dk и ρv² патрубков',
     render: renderKettle,
   },
+    {
+    id: 'gphe_rig',
+    title: 'Испытательный стенд ПТО',
+    icon: '🧪',
+    desc: 'Виртуальный стенд Барановского: термопары tст, поправка Михеева и вывод Nu, ξ',
+    render: renderGpheRig,
+  },
+
 ];
 
 
