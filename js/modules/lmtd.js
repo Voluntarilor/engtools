@@ -1,6 +1,7 @@
 import { renderLMTD as renderLmtdCalc } from './lmtd/lmtd_calc.js';
 import { renderScaling } from './lmtd/scaling.js';
 import { renderFouling } from './lmtd/fouling.js';
+import { renderKettle } from './lmtd/kettle.js';
 
 const SUB_MODULES = [
   {
@@ -24,7 +25,15 @@ const SUB_MODULES = [
     desc: 'Сдвиг τw, ловушка запаса и кривая Керна–Ситона (365 дн.)',
     render: renderFouling,
   },
+  {
+    id: 'kettle',
+    title: 'Испаритель Kettle (W, V, H)',
+    icon: '🫧',
+    desc: 'Расчёт сепарации Саудерса–Брауна, диаметра корпуса Dk и ρv² патрубков',
+    render: renderKettle,
+  },
 ];
+
 
 
 export function renderLMTD(root) {
