@@ -84,7 +84,7 @@ const STYLES_HTML = [
     '.legend-color { width: 28px; height: 20px; border-radius: 4px; border: 1px solid #ccc; flex-shrink: 0; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 11px; }',
   '</style>'
 ].join('\n');
-export function renderGeneral(container) {
+export function renderOutokumpu(container) {
   const alloyOptionsHtml = ALLOYS.map(function(a) {
     return '<option value="' + a.key + '">Где стойка: ' + a.label + ' (код 0)</option>';
   }).join('');
