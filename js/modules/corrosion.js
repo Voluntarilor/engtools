@@ -1,23 +1,22 @@
-import { renderGeneral } from './corrosion/general.js';
 import { renderOutokumpu } from './corrosion/outokumpu.js';
+import { renderIsocorrosion } from './corrosion/isocorrosion.js';
 import { renderPitting } from './corrosion/pitting.js';
 import { renderAluminum } from './corrosion/aluminum.js';
 import { renderElastomers } from './corrosion/elastomers.js';
 import { renderH2S } from './corrosion/h2s.js';
 import { renderGaskets } from './corrosion/gaskets.js';
-import { renderIsocorrosion } from './corrosion/isocorrosion.js';
+// (keep any other imports you already had, like nace_flow.js, right here)
 
 const SUB_MODULES = [
-  { id: 'general', title: 'Общая таблица', icon: '📋', desc: 'Стойкость металлов и эластомеров к типовым средам', render: renderGeneral },
   { id: 'outokumpu', title: 'Стали Outokumpu', icon: '🛡️', desc: 'Справочник коррозионной стойкости нержавеющих сталей и титана (1 435 сред)', render: renderOutokumpu },
+  { id: 'isocorrosion', title: 'Изокоррозионные кривые', icon: '📈', desc: 'Диаграммы стойкости сплавов C-276, C-22, 625, 254 SMO, Ti, Zr (66 графиков)', render: renderIsocorrosion },
   { id: 'pitting', title: 'Питтинговая коррозия', icon: '🎯', desc: 'Расчёт стойкости нержавеющих сталей к хлоридам', render: renderPitting },
   { id: 'aluminum', title: 'Коррозия алюминия', icon: '🥫', desc: 'Химическая совместимость алюминия', render: renderAluminum },
   { id: 'elastomers', title: 'Эластомеры', icon: '⭕', desc: 'Химстойкость резин и уплотнений', render: renderElastomers },
   { id: 'h2s', title: 'Сероводород (H₂S / NACE)', icon: '☣️', desc: 'Расчёт p(H₂S), точки росы и подбор сплавов по NACE MR0175', render: renderH2S },
   { id: 'gaskets', title: 'Уплотнения Alfa Laval', icon: '🧩', desc: 'Подбор материалов прокладок теплообменников по средам', render: renderGaskets },
-{ id: 'isocorrosion', title: 'Изокоррозионные кривые', icon: '📈', desc: 'Диаграммы стойкости сплавов C-276, C-22, 625, 254 SMO, Ti, Zr (66 графиков)', render: renderIsocorrosion },
-
 ];
+;
 
 export function renderCorrosion(root) {
   root.innerHTML = `
